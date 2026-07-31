@@ -1,10 +1,9 @@
 // Manually added customers (no booking yet) — staff add them from the
 // Customers tab. Keyed by email so re-adding someone updates instead of
 // duplicating, and booking-derived rows naturally take over once they book.
-// Supabase table (see CLAUDE.md): customers(email text primary key,
-// first_name text, last_name text, phone text, subscribe boolean,
-// created_at timestamptz).
-import { rest, restError } from "./supabase";
+// Stored in the customers table (email primary key, first_name, last_name,
+// phone, subscribe, created_at).
+import { rest, restError } from "./local-db";
 
 export type ManualCustomer = {
   email: string;

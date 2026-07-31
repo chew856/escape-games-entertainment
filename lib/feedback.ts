@@ -1,8 +1,8 @@
 // Post-game survey responses, keyed by booking reference (one per booking —
 // resubmitting overwrites, which also caps abuse from the public form).
-// Supabase table (see CLAUDE.md): feedback(reference text primary key,
-// rating int, comment text, name text, created_at timestamptz).
-import { rest, restError } from "./supabase";
+// Stored in the feedback table (reference primary key, rating, comment,
+// name, created_at).
+import { rest, restError } from "./local-db";
 
 export type Feedback = {
   reference: string;

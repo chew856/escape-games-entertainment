@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { rest, restError } from "./supabase";
+import { rest, restError } from "./local-db";
 import type { Tax } from "./types";
 
 type TaxRow = { id: string; name: string; percent: number | string; active: boolean; sort: number };

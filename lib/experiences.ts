@@ -1,4 +1,4 @@
-import { rest, restError } from "./supabase";
+import { rest, restError } from "./local-db";
 import type { Experience } from "./types";
 
 import type { ScheduleMode, Windows } from "./types";

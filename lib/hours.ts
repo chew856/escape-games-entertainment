@@ -1,4 +1,4 @@
-import { rest, restError } from "./supabase";
+import { rest, restError } from "./local-db";
 import type { DayHours, LocationHours } from "./types";
 
 type HoursRow = { location: string; hours: Record<string, DayHours> };

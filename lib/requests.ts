@@ -4,7 +4,7 @@
 // /request/[token] and the requestToken check in create-booking.
 import { randomBytes, randomUUID } from "crypto";
 import { minutesUntilSlot } from "./format";
-import { rest, restError } from "./supabase";
+import { rest, restError } from "./local-db";
 
 export type RequestStatus = "pending" | "accepted" | "declined" | "completed" | "expired";
 

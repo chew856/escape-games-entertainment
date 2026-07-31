@@ -1,7 +1,6 @@
 // Shared owner notes about site edits (the manager Notes tab): a small board
 // the partners use to leave each other change requests and mark them done.
-// Stored in the settings table under "edit_notes" — no schema changes needed
-// on Supabase or local mode.
+// Stored in the settings table under "edit_notes".
 import { randomUUID } from "crypto";
 import { getSetting, saveSetting } from "./settings";
 

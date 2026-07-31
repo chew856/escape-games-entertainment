@@ -89,13 +89,6 @@ export default function IntegrationsForm({
             <pre className="intg-code">{`STRIPE_SECRET_KEY=rk_test_...   # restricted key: Dashboard → Developers → API keys
 STRIPE_WEBHOOK_SECRET=whsec_... # Dashboard → Webhooks → endpoint /api/stripe/webhook
                                 # event: checkout.session.completed`}</pre>
-            <p className="card-sub">
-              Using Supabase? The bookings table needs two new columns first — run in the SQL editor:
-            </p>
-            <pre className="intg-code">{`alter table bookings
-  add column if not exists status text,
-  add column if not exists pending_expires_at timestamptz,
-  add column if not exists game_result jsonb;`}</pre>
           </>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { rest, restError } from "./supabase";
+import { rest, restError } from "./local-db";
 import type { ActivityEntry, Booking, BookingSource, Promo, StaffNote } from "./types";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,8 +42,7 @@ function toBooking(row: BookingRow): Booking {
 }
 
 // Records (or re-records) how a session went. Own function rather than
-// updateBookingFields so the game_result column is only ever written here —
-// pre-migration Supabase schemas break on unknown columns.
+// updateBookingFields so the game_result column is only ever written here.
 export async function saveGameResult(id: string, result: Booking["gameResult"]): Promise<void> {
   if (!UUID_RE.test(id)) throw new Error("Invalid booking id.");
   const res = await rest(`bookings?id=eq.${id}`, {

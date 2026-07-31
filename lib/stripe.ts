@@ -1,5 +1,5 @@
-// Server-only Stripe access via plain fetch (same no-SDK approach as
-// lib/supabase.ts). Keys live in environment variables ONLY — never in the
+// Server-only Stripe access via plain fetch (no SDK, matching the rest of
+// the codebase). Keys live in environment variables ONLY — never in the
 // settings table, because the manager portal has no login yet. A restricted
 // key (rk_...) with Checkout Session write access is recommended over a full
 // secret key.

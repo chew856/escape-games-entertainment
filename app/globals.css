@@ -1,13 +1,13 @@
 :root {
   --bg: #ffffff;
-  --text: #16212b;
-  --text-secondary: #5b6770;
-  --border: #e1e5e8;
-  --accent: #87cefa; /* light sky blue */
-  --accent-hover: #6fc2f4;
-  --accent-tint: #f0f9ff;
-  --accent-dark: #0b2540; /* text on accent surfaces */
-  --link: #1877b8;
+  --text: #1f2225; /* Escape Game Entertainment ink */
+  --text-secondary: #6c7176;
+  --border: #dcdee0;
+  --accent: #8444ea; /* Escape Game Entertainment purple (from the logo) */
+  --accent-hover: #7333d8;
+  --accent-tint: #f5f0fe;
+  --accent-dark: #ffffff; /* text on accent surfaces */
+  --link: #6d2fd0;
   --muted-bg: #f5f7f9;
   --sold-bg: #eceff1;
   --sold-text: #8a949c;

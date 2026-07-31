@@ -15,10 +15,10 @@ export default function Header() {
         <Link href="/" className="brand">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- data URLs in local mode
-            <img src={logoUrl} alt="Voltris Booking" className="brand-logo" />
+            <img src={logoUrl} alt="Escape Game Entertainment" className="brand-logo" />
           ) : (
             <>
-              Voltris <span className="brand-accent">Booking</span>
+              Escape Game <span className="brand-accent">Entertainment</span>
             </>
           )}
         </Link>

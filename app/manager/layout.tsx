@@ -5,7 +5,7 @@ import { readableOn, shade, tint } from "@/lib/color";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
-  title: "Manager — Voltris Booking",
+  title: "Manager — Escape Game Entertainment",
   robots: { index: false, follow: false }, // staff area: keep out of search engines
 };
 

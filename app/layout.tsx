@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Source_Sans_3 } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { primeLocale } from "@/lib/format";
 import { getLocale } from "@/lib/locale";
 
-const sourceSans = Source_Sans_3({ subsets: ["latin"] });
+const montserrat = Montserrat({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Voltris Booking",
-  description: "Book your escape room experience with Voltris Booking.",
+  title: "Escape Game Entertainment",
+  description: "Book your escape room adventure with Escape Game Entertainment.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <script dangerouslySetInnerHTML={{ __html: `window.__LOCALE__=${JSON.stringify(locale)}` }} />
       </head>
-      <body className={sourceSans.className}>{children}</body>
+      <body className={montserrat.className}>{children}</body>
     </html>
   );
 }

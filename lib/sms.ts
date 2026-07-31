@@ -1,5 +1,5 @@
 // Server-only SMS via Twilio's REST API with plain fetch (no SDK — same
-// pattern as Stripe/Supabase). Keys live in environment variables only:
+// pattern as Stripe). Keys live in environment variables only:
 // TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER (+1..., the
 // Twilio number texts come from). Without them every send is a silent no-op,
 // so the app runs unchanged until keys exist (keys-later, like Stripe).
@@ -56,7 +56,7 @@ export async function notifyRequestDecision(
     await sendSms(
       r.phone,
       accepted
-        ? `Good news ${r.firstName} — your Enigma Escapes request for ${r.roomName} at ${formatTime(r.time)} is ACCEPTED! Finish your booking (payment) here: ${origin}/request/${r.token}`
+        ? `Good news ${r.firstName} — your Escape Game Entertainment request for ${r.roomName} at ${formatTime(r.time)} is ACCEPTED! Finish your booking (payment) here: ${origin}/request/${r.token}`
         : `Hi ${r.firstName} — sorry, we can't fit ${r.roomName} at ${formatTime(r.time)} today. See other times: ${origin}`
     );
   } catch (err) {

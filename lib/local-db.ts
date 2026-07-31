@@ -1,13 +1,11 @@
-// Local, file-backed stand-in for Supabase — used when USE_LOCAL_DATA is set so
-// the whole app runs with no database (see lib/supabase.ts). It emulates just
-// the handful of PostgREST query patterns this codebase actually uses, so every
-// data module (db.ts, experiences.ts, settings.ts, taxes.ts, hours.ts) keeps
-// working unchanged. Data is seeded on first use and persisted to a gitignored
-// JSON file at the project root, so bookings and edits survive restarts.
+// The app's data store: local and file-backed — this is a demo, so there is no
+// real database. It speaks the handful of PostgREST-style query patterns the
+// data modules (db.ts, experiences.ts, settings.ts, taxes.ts, hours.ts) use.
+// Data is seeded on first use and persisted to a gitignored JSON file at the
+// project root, so bookings and edits survive restarts.
 //
-// This is a development convenience, not a real database: it has no schema
-// enforcement, no concurrency control and no backups. Delete .local-data.json
-// to reset to the seed data below.
+// Not a real database: no schema enforcement, no concurrency control, no
+// backups. Delete .local-data.json to reset to the seed data below.
 import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
@@ -76,11 +74,11 @@ function persist(): void {
   }
 }
 
-// ---------- PostgREST-compatible request handling ----------
+// ---------- PostgREST-style request handling ----------
 
-// Entry point used by lib/supabase.ts. Mirrors the shape of a fetch() Response
+// Entry point for every data module. Mirrors the shape of a fetch() Response
 // so callers can use res.ok / res.status / res.json() / res.text() unchanged.
-export async function localRest(reqPath: string, init?: RequestInit): Promise<Response> {
+export async function rest(reqPath: string, init?: RequestInit): Promise<Response> {
   const db = load();
   const [tableName, qs] = reqPath.split("?");
   const table = tableName.trim();
@@ -205,6 +203,11 @@ function applyOrder(rows: Row[], order: string | null): Row[] {
   });
 }
 
+export async function restError(res: Response, doing: string): Promise<Error> {
+  const body = await res.text().catch(() => "");
+  return new Error(`${doing} failed (${res.status}): ${body.slice(0, 300)}`);
+}
+
 function json(data: unknown, status: number): Response {
   if (data === null) return new Response(null, { status });
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
@@ -227,9 +230,8 @@ function parseBody(init?: RequestInit): unknown {
 }
 
 // ---------- seed data ----------
-// Rows are stored in Supabase (snake_case) shape, exactly as the data modules
-// expect them, so nothing downstream needs to change. Edit freely — delete
-// .local-data.json afterwards to re-seed.
+// Rows are stored in snake_case shape, exactly as the data modules expect
+// them. Edit freely — delete .local-data.json afterwards to re-seed.
 
 function allWeek<T>(value: T): Record<string, T> {
   return Object.fromEntries(["0", "1", "2", "3", "4", "5", "6"].map((d) => [d, value]));
@@ -241,76 +243,140 @@ function isoDateFromToday(offsetDays: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+// The Escape Game Entertainment header logo, shipped in the repo and inlined
+// as a data URL — the same format uploaded images use (lib/storage.ts).
+function logoDataUrl(): string | null {
+  try {
+    const bytes = fs.readFileSync(path.join(process.cwd(), "data", "ege-logo.png"));
+    return `data:image/png;base64,${bytes.toString("base64")}`;
+  } catch {
+    return null; // header falls back to the text brand
+  }
+}
+
 function seed(): Store {
+  // Escape Game Entertainment's real Waterloo rooms (escapegameentertainment.com):
+  // all 2-8 players, 60 minutes, private bookings.
   const experiences: Row[] = [
     {
-      id: "cipher-room",
-      name: "The Cipher Room",
-      location: "Downtown",
-      tagline: "Crack the code before the clock runs out",
-      description: "A codebreaker's den of locks, ciphers and hidden switches. Sharpen your wits and escape.",
+      id: "hall-of-heroes",
+      name: "Hall of Heroes",
+      location: "Waterloo",
+      tagline: "Take your place among the legends",
+      description:
+        "The Hall of Heroes is searching for its next champion. Face trials of courage, wit and teamwork to earn your place on its walls. Our newest adventure.",
       duration_minutes: 60,
       capacity: 8,
       price_cents: 3000,
-      min_party: 4,
+      min_party: 2,
       max_party: 8,
-      private: false,
+      private: true,
       deposit_percent: 25,
       schedule_mode: "times",
-      times: ["10:00", "12:00", "14:00", "16:00", "18:00"],
-      interval_minutes: 75,
+      times: ["10:30", "12:15", "14:00", "15:45", "17:30", "19:15", "21:00"],
+      interval_minutes: 105,
       windows: {},
-      badge_bg: "#0b2540",
+      badge_bg: "#1e3a8a",
       badge_fg: "#ffffff",
       image_url: null,
       active: true,
       sort: 1,
     },
     {
-      id: "blackwood-manor",
-      name: "Blackwood Manor",
-      location: "Riverside",
-      tagline: "The house remembers everyone who enters",
-      description: "A haunted Victorian estate. Uncover the family's secret and find your way out before midnight.",
-      duration_minutes: 75,
-      capacity: 6,
+      id: "haunted-heirloom",
+      name: "Haunted Heirloom",
+      location: "Waterloo",
+      tagline: "Every family keeps its secrets — the Hawthornes locked theirs away",
+      description:
+        "Explore mysterious Hawthorne Manor and unravel the family's past to claim the heirloom before the house claims you. Spooky fun, not scary — great for families.",
+      duration_minutes: 60,
+      capacity: 8,
       price_cents: 3000,
-      min_party: 4,
-      max_party: 6,
+      min_party: 2,
+      max_party: 8,
       private: true,
       deposit_percent: 25,
-      schedule_mode: "window",
-      times: [],
-      interval_minutes: 90,
-      windows: allWeek({ first: "11:00", last: "19:00", closed: false }),
-      badge_bg: "#3f2a56",
+      schedule_mode: "times",
+      times: ["10:00", "11:45", "13:30", "15:15", "17:00", "18:45", "20:30"],
+      interval_minutes: 105,
+      windows: {},
+      badge_bg: "#4a3728",
       badge_fg: "#ffffff",
       image_url: null,
       active: true,
       sort: 2,
     },
     {
-      id: "prison-break",
-      name: "Prison Break",
-      location: "Downtown",
-      tagline: "Sixty minutes to breach the wall",
-      description: "You've been framed and thrown in Cell Block C. Pick the locks, bluff the guards and break free.",
+      id: "jays-80s-room",
+      name: "Jay's 80s Room",
+      location: "Waterloo",
+      tagline: "Totally rad puzzles straight out of the 1980s",
+      description:
+        "Big hair, neon lights and a mixtape of puzzles. Our easiest room — perfect for first-timers and birthday parties.",
       duration_minutes: 60,
-      capacity: 10,
+      capacity: 8,
       price_cents: 3000,
-      min_party: 4,
-      max_party: 10,
-      private: false,
+      min_party: 2,
+      max_party: 8,
+      private: true,
       deposit_percent: 25,
       schedule_mode: "times",
-      times: ["11:00", "13:30", "16:00", "19:00"],
-      interval_minutes: 75,
+      times: ["10:15", "12:00", "13:45", "15:30", "17:15", "19:00", "20:45"],
+      interval_minutes: 105,
       windows: {},
-      badge_bg: "#7a1f1f",
+      badge_bg: "#c2187e",
       badge_fg: "#ffffff",
       image_url: null,
       active: true,
       sort: 3,
+    },
+    {
+      id: "kidnapped",
+      name: "Kidnapped",
+      location: "Waterloo",
+      tagline: "Sixty minutes before your captor returns",
+      description:
+        "You wake up locked in a stranger's hideout. Work together, find a way out and escape before time runs out. Medium difficulty.",
+      duration_minutes: 60,
+      capacity: 8,
+      price_cents: 3000,
+      min_party: 2,
+      max_party: 8,
+      private: true,
+      deposit_percent: 25,
+      schedule_mode: "times",
+      times: ["10:45", "12:30", "14:15", "16:00", "17:45", "19:30", "21:15"],
+      interval_minutes: 105,
+      windows: {},
+      badge_bg: "#1f2225",
+      badge_fg: "#ffffff",
+      image_url: null,
+      active: true,
+      sort: 4,
+    },
+    {
+      id: "witches-coven",
+      name: "The Witches Coven",
+      location: "Waterloo",
+      tagline: "Prove your worth and join the ancient order",
+      description:
+        "The coven gathers tonight and there is one seat left at the table. Pass the witches' trials to earn your place. Medium difficulty.",
+      duration_minutes: 60,
+      capacity: 8,
+      price_cents: 3000,
+      min_party: 2,
+      max_party: 8,
+      private: true,
+      deposit_percent: 25,
+      schedule_mode: "times",
+      times: ["11:00", "12:45", "14:30", "16:15", "18:00", "19:45", "21:30"],
+      interval_minutes: 105,
+      windows: {},
+      badge_bg: "#2f4d3a",
+      badge_fg: "#ffffff",
+      image_url: null,
+      active: true,
+      sort: 5,
     },
   ];
 
@@ -321,22 +387,22 @@ function seed(): Store {
     customer: { firstName: "Alex", lastName: "Rivera", email: "alex@example.com", phone: "555-0100", subscribe: false },
     items: [
       {
-        roomId: "cipher-room",
-        roomName: "The Cipher Room",
-        location: "Downtown",
+        roomId: "haunted-heirloom",
+        roomName: "Haunted Heirloom",
+        location: "Waterloo",
         date: isoDateFromToday(3),
-        time: "14:00",
+        time: "13:30",
         quantity: 4,
         priceCents: 3000,
         durationMinutes: 60,
         depositPercent: 25,
-        badgeBg: "#0b2540",
+        badgeBg: "#4a3728",
         badgeFg: "#ffffff",
       },
     ],
     promo_code: null,
     payment_option: "full",
-    pricing: { subtotalCents: 12000, discountCents: 0, gstCents: 600, totalCents: 12600, paidCents: 12600, balanceCents: 0 },
+    pricing: { subtotalCents: 12000, discountCents: 0, gstCents: 1560, totalCents: 13560, paidCents: 13560, balanceCents: 0 },
     source: "online",
     no_show: false,
   };
@@ -345,27 +411,30 @@ function seed(): Store {
     experiences,
     bookings: [demoBooking],
     promo_codes: [{ code: "WELCOME10", percent_off: 10, active: true }],
-    taxes: [{ id: "tax-gst", name: "GST", percent: 5, active: true, sort: 1 }],
-    location_hours: [
-      { location: "Downtown", hours: allWeek({ open: "09:00", close: "22:00", closed: false }) },
-      { location: "Riverside", hours: allWeek({ open: "11:00", close: "20:00", closed: false }) },
-    ],
+    taxes: [{ id: "tax-hst", name: "HST", percent: 13, active: true, sort: 1 }],
+    location_hours: [{ location: "Waterloo", hours: allWeek({ open: "10:00", close: "22:00", closed: false }) }],
     settings: [
       {
         key: "business_details",
         value: {
-          companyName: "Voltris Escape Rooms",
-          phone: "(555) 010-2040",
+          companyName: "Escape Game Entertainment",
+          phone: "1-888-794-4555",
           cell: "",
-          email: "hello@voltris.test",
-          website: "https://voltris.test",
-          taxLabel: "GST",
-          taxNumber: "123456789",
+          email: "contact@escapegameentertainment.com",
+          website: "https://escapegameentertainment.com",
+          taxLabel: "HST",
+          taxNumber: "",
         },
         updated_at: nowISO(),
       },
+      {
+        // Partial is fine: getSiteSettings() fills the rest with defaults.
+        key: "booking_site",
+        value: { brandColor: "#8444ea", buttonBg: "#8444ea", buttonText: "#ffffff", logoUrl: logoDataUrl() },
+        updated_at: nowISO(),
+      },
     ],
-    staff_notes: [{ id: randomUUID(), note: "Front-door keypad code is 4821 this week.", created_at: nowISO() }],
-    activity_log: [{ id: randomUUID(), action: "Booking created", detail: "VB-DEMO01 · The Cipher Room", created_at: nowISO() }],
+    staff_notes: [{ id: randomUUID(), note: "Reset the props in Kidnapped after every game.", created_at: nowISO() }],
+    activity_log: [{ id: randomUUID(), action: "Booking created", detail: "VB-DEMO01 · Haunted Heirloom", created_at: nowISO() }],
   };
 }

@@ -4,7 +4,7 @@ export default function ManagerHelp() {
   return (
     <div className="mgr-help">
       <h1 className="mgr-page-title">Help</h1>
-      <p className="mgr-page-sub">A quick guide to running Voltris Booking.</p>
+      <p className="mgr-page-sub">A quick guide to running Escape Game Entertainment.</p>
 
       <h2>Daily routine</h2>
       <ul>

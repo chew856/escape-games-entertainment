@@ -28,9 +28,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   windowDays: BOOKING_WINDOW_DAYS,
   availableLabel: "Book now",
   soldOutLabel: "Sold out",
-  brandColor: "#87cefa",
-  buttonBg: "#87cefa",
-  buttonText: "#0b2540",
+  brandColor: "#8444ea",
+  buttonBg: "#8444ea",
+  buttonText: "#ffffff",
   logoUrl: null,
   holdMinutes: HOLD_MINUTES,
   basketExpiredText:
